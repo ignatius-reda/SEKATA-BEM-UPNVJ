@@ -51,4 +51,9 @@ class Booking extends Model
     {
         return $this->hasMany(BookingProof::class);
     }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
 }

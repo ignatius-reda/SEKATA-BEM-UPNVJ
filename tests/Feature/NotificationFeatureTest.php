@@ -595,4 +595,26 @@ class NotificationFeatureTest extends TestCase
         $this->assertSame('Perlu Perbaikan', $booking->fresh()->status);
         $this->assertSame(1, Notification::count());
     }
+
+    public function test_notification_model_declares_explicit_properties_casts_and_bidirectional_relation(): void
+    {
+        $room = $this->createRoom();
+        $ekraf = $this->createUser('ekraf@sekata.test', 'Bidang Ekraf');
+        $booking = $this->createBooking($ekraf, $room, ['status' => 'Disetujui']);
+        $notification = NotificationService::notifyBookingDecision($booking);
+        $notification->markAsRead();
+        $notification->refresh();
+
+        $this->assertSame('notifications', $notification->getTable());
+        $this->assertSame('id', $notification->getKeyName());
+        $this->assertTrue($notification->timestamps);
+        $this->assertIsInt($notification->user_id);
+        $this->assertIsInt($notification->booking_id);
+        $this->assertInstanceOf(\Illuminate\Support\Carbon::class, $notification->read_at);
+
+        // Relasi dua arah Booking <-> Notification
+        $this->assertCount(1, $booking->notifications);
+        $this->assertSame($notification->id, $booking->notifications->first()->id);
+        $this->assertSame($booking->id, $notification->booking->id);
+    }
 }
