@@ -34,6 +34,10 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
+            'user_id' => 'integer',
+            'room_id' => 'integer',
+            'decided_by' => 'integer',
             'tanggal' => 'date',
             'decided_at' => 'datetime',
         ];
@@ -57,6 +61,11 @@ class Booking extends Model
     public function proofs(): HasMany
     {
         return $this->hasMany(BookingProof::class);
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 
     public function facilities(): BelongsToMany
