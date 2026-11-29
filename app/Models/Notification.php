@@ -32,6 +32,7 @@ class Notification extends Model
     protected function casts(): array
     {
         return [
+            'id' => 'integer',
             'user_id' => 'integer',
             'booking_id' => 'integer',
             'read_at' => 'datetime',
