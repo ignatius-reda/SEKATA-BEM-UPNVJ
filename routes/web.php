@@ -46,6 +46,15 @@ Route::post('/booking', [BookingController::class, 'store'])
     ->middleware('auth')
     ->name('booking.store');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/booking/{booking}/edit', [BookingController::class, 'edit'])
+        ->whereNumber('booking')->name('booking.edit');
+    Route::patch('/booking/{booking}', [BookingController::class, 'update'])
+        ->whereNumber('booking')->name('booking.update');
+    Route::delete('/booking/{booking}', [BookingController::class, 'destroy'])
+        ->whereNumber('booking')->name('booking.destroy');
+});
+
 Route::get('/admin/peminjaman', [BookingQueueController::class, 'index'])
     ->middleware(['auth', 'role:admin'])
     ->name('admin.peminjaman.index');

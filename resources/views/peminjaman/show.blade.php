@@ -7,6 +7,26 @@
 @endpush
 
 @section('content')
+    @if (auth()->user()->isUnit() && (int) auth()->id() === (int) $booking->user_id
+        && $booking->status === 'Menunggu' && $booking->decided_at === null
+        && $booking->decided_by === null && $booking->decision_reason === null && $booking->proofs->isEmpty())
+        <div class="sekata-card p-3 mb-3">
+            <a href="{{ route('booking.edit', $booking) }}" class="btn btn-sekata-secondary mb-3">Edit pengajuan</a>
+            <form method="POST" action="{{ route('booking.destroy', $booking) }}">
+                @csrf
+                @method('DELETE')
+                <p class="small mb-2">Pengajuan dan notifikasi terkait akan dihapus permanen. Jadwalnya dapat diajukan kembali.</p>
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" name="confirmed" value="1" id="hapus-pengajuan" required>
+                    <label class="form-check-label" for="hapus-pengajuan">Saya ingin menghapus pengajuan ini.</label>
+                </div>
+                @error('confirmed')
+                    <p class="text-danger">{{ $message }}</p>
+                @enderror
+                <button type="submit" class="btn btn-outline-danger">Hapus pengajuan</button>
+            </form>
+        </div>
+    @endif
     @php
         $pillClass = match ($booking->status) {
             'Disetujui' => 'pill-disetujui',
