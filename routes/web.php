@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\BookingQueueController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\BookingDetailController;
 use App\Http\Controllers\BookingHistoryController;
 use App\Http\Controllers\BookingProofController;
@@ -32,9 +34,26 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::get('/jadwal', function () {
-    return view('layouts.app');
-})->middleware('auth')->name('jadwal.index');
+Route::get('/jadwal', [CalendarController::class, 'index'])
+    ->middleware('auth')
+    ->name('jadwal.index');
+
+Route::get('/booking/create', [BookingController::class, 'create'])
+    ->middleware('auth')
+    ->name('booking.create');
+
+Route::post('/booking', [BookingController::class, 'store'])
+    ->middleware('auth')
+    ->name('booking.store');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/booking/{booking}/edit', [BookingController::class, 'edit'])
+        ->whereNumber('booking')->name('booking.edit');
+    Route::patch('/booking/{booking}', [BookingController::class, 'update'])
+        ->whereNumber('booking')->name('booking.update');
+    Route::delete('/booking/{booking}', [BookingController::class, 'destroy'])
+        ->whereNumber('booking')->name('booking.destroy');
+});
 
 Route::get('/admin/peminjaman', [BookingQueueController::class, 'index'])
     ->middleware(['auth', 'role:admin'])
@@ -68,6 +87,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/peminjaman/{booking}/bukti', [BookingProofController::class, 'store'])
         ->name('peminjaman.bukti.store');
+
     Route::get('/peminjaman/{booking}/bukti/{category}', [BookingProofController::class, 'show'])
         ->whereIn('category', ['ruangan', 'kunci'])
         ->name('peminjaman.bukti.show');
