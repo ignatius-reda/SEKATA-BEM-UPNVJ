@@ -76,7 +76,7 @@ class BookingFacilityTest extends TestCase
             ->get(route('peminjaman.show', $booking->id))
             ->assertOk()
             ->assertSee('Proyektor LCD')
-            ->assertSee('1 fasilitas terpasang');
+            ->assertSee('1 fasilitas dipinjam');
 
         // Detach fasilitas
         $this->actingAs($owner)
@@ -272,5 +272,115 @@ class BookingFacilityTest extends TestCase
             'id' => $projector->id,
             'name' => 'Proyektor LCD',
         ]);
+    }
+
+   public function test_owner_and_admin_can_attach_and_detach_facility_when_booking_is_approved(): void
+    {
+        $owner = $this->makeUser();
+        $admin = $this->makeUser([
+            'name' => 'Admin SPPI',
+            'unit_name' => 'Biro SPPI',
+            'role' => 'admin',
+        ]);
+        $room = $this->makeRoom();
+        $booking = $this->makeBooking($owner, $room);
+        $booking->update(['status' => 'Disetujui']);
+
+        $facility = Facility::create([
+            'name' => 'Layar Proyektor Tripod',
+            'description' => 'Layar tambahan ruang rapat',
+        ]);
+
+        $this->actingAs($owner)
+            ->post(route('peminjaman.fasilitas.store', $booking->id), [
+                'facility_id' => $facility->id,
+            ])
+            ->assertRedirect(route('peminjaman.show', $booking->id))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('booking_facility', [
+            'booking_id' => $booking->id,
+            'facility_id' => $facility->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('peminjaman.fasilitas.destroy', [$booking->id, $facility->id]))
+            ->assertRedirect(route('peminjaman.show', $booking->id))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('booking_facility', [
+            'booking_id' => $booking->id,
+            'facility_id' => $facility->id,
+        ]);
+    }
+
+    public function test_attach_and_detach_are_rejected_and_hidden_on_locked_booking_statuses(): void
+    {
+        $owner = $this->makeUser();
+        $admin = $this->makeUser([
+            'name' => 'Admin SPPI',
+            'unit_name' => 'Biro SPPI',
+            'role' => 'admin',
+        ]);
+        $room = $this->makeRoom();
+        $lockedStatuses = ['Ditolak', 'Periksa Bukti', 'Perlu Perbaikan', 'Selesai'];
+
+        foreach ($lockedStatuses as $index => $status) {
+            $booking = $this->makeBooking($owner, $room);
+            $booking->update(['status' => $status]);
+
+            $attachedFacility = Facility::create([
+                'name' => 'Fasilitas Dipinjam #' . $index,
+                'description' => 'Sudah dipinjam sebelum status berubah',
+            ]);
+            $newFacility = Facility::create([
+                'name' => 'Fasilitas Baru #' . $index,
+                'description' => 'Tidak boleh dipinjam pada status terkunci',
+            ]);
+
+            $booking->facilities()->attach($attachedFacility->id);
+
+            // Owner & Admin ditolak (422) saat menambah peminajaman fasilitas
+            $this->actingAs($owner)
+                ->post(route('peminjaman.fasilitas.store', $booking->id), [
+                    'facility_id' => $newFacility->id,
+                ])
+                ->assertStatus(422);
+
+            $this->actingAs($admin)
+                ->post(route('peminjaman.fasilitas.store', $booking->id), [
+                    'facility_id' => $newFacility->id,
+                ])
+                ->assertStatus(422);
+
+            $this->assertDatabaseMissing('booking_facility', [
+                'booking_id' => $booking->id,
+                'facility_id' => $newFacility->id,
+            ]);
+
+            // Owner & Admin ditolak (422) saat membatalkan peminjaman fasilitas
+            $this->actingAs($owner)
+                ->delete(route('peminjaman.fasilitas.destroy', [$booking->id, $attachedFacility->id]))
+                ->assertStatus(422);
+
+            $this->actingAs($admin)
+                ->delete(route('peminjaman.fasilitas.destroy', [$booking->id, $attachedFacility->id]))
+                ->assertStatus(422);
+
+            $this->assertDatabaseHas('booking_facility', [
+                'booking_id' => $booking->id,
+                'facility_id' => $attachedFacility->id,
+            ]);
+
+            // Halaman detail yang tidak melihatkan form tambah maupun tombol Batal Peminjaman
+            $this->actingAs($owner)
+                ->get(route('peminjaman.show', $booking->id))
+                ->assertOk()
+                ->assertSee('Fasilitas Dipinjam #' . $index)
+                ->assertDontSee('Pinjam Fasilitas')
+                ->assertDontSee('Batal Pinjam')
+                ->assertDontSee(route('peminjaman.fasilitas.store', $booking->id), false)
+                ->assertDontSee(route('peminjaman.fasilitas.destroy', [$booking->id, $attachedFacility->id]), false);
+        }
     }
 }

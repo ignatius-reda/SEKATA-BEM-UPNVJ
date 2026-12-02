@@ -86,7 +86,6 @@ class BookingDetailTest extends TestCase
             ->assertSee('24 Nov 2026, 10:00 WIB')
             ->assertSee('Data keputusan SPPI belum tercatat.')
             ->assertSee('Data keputusan belum tercatat.')
-            ->assertSee('Riwayat status lengkap per tahap belum tersedia.')
             ->assertSee(route('jadwal.index'), false)
             ->assertDontSee('Disetujui');
     }

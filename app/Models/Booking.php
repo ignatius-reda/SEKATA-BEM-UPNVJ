@@ -67,9 +67,18 @@ class Booking extends Model
     {
         return $this->hasMany(Notification::class);
     }
+    public const FACILITY_MODIFIABLE_STATUSES = [
+        'Menunggu',
+        'Disetujui',
+    ];
 
     public function facilities(): BelongsToMany
     {
         return $this->belongsToMany(Facility::class, 'booking_facility', 'booking_id', 'facility_id');
+    }
+
+    public function allowsFacilityModification(): bool
+    {
+        return in_array($this->status, self::FACILITY_MODIFIABLE_STATUSES, true);
     }
 }
