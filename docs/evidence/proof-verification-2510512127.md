@@ -39,12 +39,20 @@ Batas aplikasi tetap **5 MB per foto**, lebih rendah dari batas server. Tidak ad
 | Unggah PNG 45 MB | `413`; halaman `Berkas yang dikirim terlalu besar`, batas server `40M`, `tidak ada data yang tersimpan` | [proof-413-desktop.png](proof-413-desktop.png) |
 | Unduh sebagai pemilik | `200`, `Content-Disposition: attachment`, `image/png`; tampilan biasa tetap `inline` | — |
 | SPPI membuka dua bukti privat | `200`; dua foto tampil dan form pemeriksaan tersedia | [proof-sppi-review-desktop.png](proof-sppi-review-desktop.png) |
-| Unit lain membuka detail dan endpoint bukti | Detail `403`; endpoint tampil dan unduh dua-duanya `403` | [proof-denied-other-unit.png](proof-denied-other-unit.png) |
+| Unit lain membuka halaman detail pengajuan | Detail `403` | [proof-denied-other-unit.png](proof-denied-other-unit.png) — hanya untuk akses detail |
+| Unit lain meminta endpoint bukti langsung (`/peminjaman/{id}/bukti/{kategori}` dan `/peminjaman/{id}/bukti/{kategori}/download`) | Keduanya `403`; tidak ada file yang terkirim | — (hasil uji tercatat, tanpa screenshot) |
 | SPPI meminta perbaikan `ruangan` | Status `Perlu Perbaikan`; hanya form **Ganti Foto Kondisi Ruangan** yang muncul | [proof-replace-only-ruangan-desktop.png](proof-replace-only-ruangan-desktop.png) |
 | Pemilik mengganti foto `ruangan` | Hanya `ruangan` berubah (18:25 WIB); `kunci` tetap 18:23 WIB; status kembali `Periksa Bukti` | — |
 | SPPI menandai `Selesai` | Status `Selesai`; notifikasi `proof_completed` terkirim ke pemilik | [proof-after-selesai-desktop.png](proof-after-selesai-desktop.png) |
 | Pemilik mengirim ulang setelah `Selesai` | Ditolak dengan pesan `Bukti hanya dapat dikirim saat peminjaman berstatus Disetujui atau Perlu Perbaikan.`; status tetap `Selesai` | — |
 | Notifikasi pemilik | `Bukti Pengembalian Perlu Perbaikan` dan `Peminjaman Selesai` tampil untuk booking 7 | [proof-notification-desktop.png](proof-notification-desktop.png) |
+
+Endpoint bukti `403` diuji otomatis di `tests/Feature/BookingProofTest.php`: `test_owner_can_upload_two_private_proofs_and_only_owner_or_admin_can_view_them` untuk endpoint tampil (`assertForbidden` oleh akun unit lain) dan `test_other_unit_and_guest_cannot_download_proof` untuk endpoint unduh (unit lain dan tamu). Screenshot yang tersedia hanya membuktikan akses detail; jangan membacanya sebagai bukti endpoint.
+
+### Catatan membaca dua screenshot
+
+- `proof-after-selesai-desktop.png`: kotak foto **ruangan** menampilkan PNG berisi tulisan besar `403`. Itu adalah file uji penggantian yang memang diunggah untuk membuktikan hanya foto ruangan yang berubah; bukan gambar gagal dimuat dan bukan halaman error.
+- `proof-notification-desktop.png`: dua notifikasi terbaru (`Bukti Pengembalian Perlu Perbaikan` dan `Peminjaman Selesai`) adalah hasil putaran ini. Dua notifikasi lama di bawahnya berasal dari data demo sebelum perbaikan format jam; jamnya tidak dipakai sebagai bukti dan boleh diabaikan.
 
 Pemeriksaan state setelah alur:
 
@@ -61,14 +69,18 @@ Screenshot mobile berikut berasal dari putaran 27 November 2026 dan tidak diambi
 
 ## Cara mengulang demo (untuk Maulida dan Reda)
 
+Jangan mengandalkan nomor booking dari database Anca. Pilih booking uji milik Anda sendiri yang berstatus `Disetujui` dan belum punya bukti; halaman detailnya akan menampilkan form unggah. Nomor 6 dan 7 di dokumen ini hanya contoh dari database lokal Anca.
+
 1. Jalankan MySQL dan Apache XAMPP, lalu akses aplikasi lewat `http://127.0.0.1/sekata`.
-2. Masuk sebagai `medkominfo@sekata.test`. Buka `/peminjaman/7` saat booking masih `Disetujui` tanpa bukti, unggah dua foto (maks 5 MB per foto), lalu kirim.
-3. Masuk sebagai `sppi@sekata.test`. Buka booking 7, coba **Unduh foto**, lalu pilih **Minta perbaikan satu foto** → `ruangan` beserta catatan.
+2. Masuk sebagai pemilik booking uji. Buka detail booking, unggah dua foto (maks 5 MB per foto), lalu kirim.
+3. Masuk sebagai `sppi@sekata.test`. Buka booking tersebut, coba **Unduh foto**, lalu pilih **Minta perbaikan satu foto** → `ruangan` beserta catatan.
 4. Masuk lagi sebagai pemilik. Hanya form ganti foto ruangan yang muncul; kirim foto pengganti. Foto kunci tidak berubah.
-5. Masuk sebagai `sospol@sekata.test`, buka `/peminjaman/7` dan `/peminjaman/7/bukti/ruangan` untuk menunjukkan `403`.
+5. Masuk sebagai akun unit lain (`sospol@sekata.test`). Buka detail booking, lalu minta langsung `/peminjaman/{id}/bukti/ruangan` dan `/peminjaman/{id}/bukti/ruangan/download`; keduanya harus `403`.
 6. Masuk sebagai SPPI, pilih **Selesai**, lalu cek halaman notifikasi pemilik.
 
-Untuk mengulang dari awal, kembalikan booking 7 ke `Disetujui`, hapus dua baris `booking_proofs` booking 7 dan file di `storage/app/private/booking-proofs/7`, lalu hapus notifikasi booking 7. Jangan pakai `migrate:fresh` pada database yang ingin dipertahankan.
+Untuk mengulang dari awal, ubah **booking uji Anda sendiri** kembali ke `Disetujui`, hapus baris `booking_proofs` dan file di `storage/app/private/booking-proofs/{id}` untuk booking itu, lalu hapus notifikasinya. Jangan memakai `migrate:fresh` pada database yang ingin dipertahankan, dan jangan menghapus atau mengubah booking milik anggota lain.
+
+Batas aplikasi 5 MB per foto. Batas server lokal 40 MB; file 45 MB hanya dipakai untuk menguji halaman 413, bukan untuk demo normal.
 
 ## Perintah verifikasi otomatis
 
