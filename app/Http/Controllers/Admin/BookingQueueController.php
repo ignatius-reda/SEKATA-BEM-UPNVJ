@@ -19,7 +19,7 @@ class BookingQueueController extends Controller
             ->where('status', 'Menunggu')
             ->orderBy('created_at')
             ->orderBy('id')
-            ->get();
+            ->paginate(10);
 
         return view('admin.bookings.index', [
             'bookings' => $bookings,
