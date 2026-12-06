@@ -52,7 +52,7 @@
         </table>
     </div>
     @if ($bookings->hasPages())
-        <div class="mt-3">{{ $bookings->links('pagination::bootstrap-5') }}</div>
+        <div class="mt-3 sekata-pagination">{{ $bookings->links('pagination::bootstrap-5') }}</div>
     @endif
 </div>
 @endsection

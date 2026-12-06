@@ -73,6 +73,16 @@ body {
     border: 1px solid var(--line);
     border-radius: 12px;
 }
+.sekata-pagination .pagination {
+    --bs-pagination-color: var(--hijau-bem);
+    --bs-pagination-hover-color: var(--hijau-gelap);
+    --bs-pagination-hover-bg: var(--status-disetujui);
+    --bs-pagination-focus-color: var(--hijau-gelap);
+    --bs-pagination-focus-bg: var(--status-disetujui);
+    --bs-pagination-focus-box-shadow: 0 0 0 2px var(--hijau-bem);
+    --bs-pagination-active-bg: var(--hijau-bem);
+    --bs-pagination-active-border-color: var(--hijau-bem);
+}
 .pill-disetujui {
     background-color: var(--status-disetujui);
     color: #146344;
