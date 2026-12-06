@@ -121,6 +121,6 @@ class NotificationService
         $start = substr((string) $booking->start_time, 0, 5);
         $end = substr((string) $booking->end_time, 0, 5);
 
-        return "{$tanggal}, {$start}â€“{$end} WIB";
+        return "{$tanggal}, {$start}-{$end} WIB";
     }
 }
