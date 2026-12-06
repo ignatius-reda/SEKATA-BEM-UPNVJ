@@ -63,7 +63,15 @@ class BookingFacilityController extends Controller
         $this->authorizeBookingAccess($request, $booking);
         $this->ensureBookingAllowsFacilityModification($booking);
 
-        $booking->facilities()->detach($facility->id);
+        DB::transaction(function () use ($booking, $facility): void {
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->ensureBookingAllowsFacilityModification($lockedBooking);
+
+            $lockedBooking->facilities()->detach($facility->id);
+        });
 
         return redirect()
             ->route('peminjaman.show', $booking->id)
