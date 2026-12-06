@@ -11,7 +11,7 @@ Putaran ini dijalankan pada `main` terintegrasi `bf9369f` (6 Desember 2026), set
 | 7 | `medkominfo@sekata.test` | `Demo batas ukuran unggah 2510512127 (data uji, bukan operasional)` | `Disetujui`, belum ada bukti | Alur unggah, validasi, unduh, perbaikan satu foto, dan `Selesai` |
 | 6 | `medkominfo@sekata.test` | `Demo bukti pengembalian 2510512127 (data uji, bukan operasional)` | `Selesai`, dua bukti | Sumber gambar nyata untuk uji ukuran dan kirim ulang |
 
-Akun lain yang dipakai: `sppi@sekata.test` (admin) dan `sospol@sekata.test` (unit lain). Ketiga akun di-reset ke kata sandi default seeder (`medkominfo123`, `sppi123`, `sospol123`) karena hash di database uji lokal tidak cocok; hanya berlaku untuk DB uji lokal.
+Akun lain yang dipakai: `sppi@sekata.test` (admin) dan `sospol@sekata.test` (unit lain). Kata sandi development mengikuti `SEED_USER_PASSWORD`/seeder pada `.env` lokal; nilainya tidak dicatat di sini.
 
 ## Konfigurasi PHP yang dipakai server web
 
