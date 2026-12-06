@@ -745,10 +745,15 @@ class NotificationFeatureTest extends TestCase
         $this->createUser('sppi@sekata.test', 'Biro SPPI', 'biro', 'admin');
         $ekraf = $this->createUser('ekraf@sekata.test', 'Bidang Ekraf');
 
+        $expectedMessage = 'Simulasi gagal saat menyimpan notifikasi dalam transaksi.';
         $shouldFail = true;
-        Notification::creating(function () use (&$shouldFail): void {
+        $listenerTriggered = false;
+        $caughtMessage = null;
+
+        Notification::creating(function () use (&$shouldFail, &$listenerTriggered, $expectedMessage): void {
             if ($shouldFail) {
-                throw new RuntimeException('Simulasi gagal saat menyimpan notifikasi dalam transaksi.');
+                $listenerTriggered = true;
+                throw new RuntimeException($expectedMessage);
             }
         });
 
@@ -763,12 +768,14 @@ class NotificationFeatureTest extends TestCase
                 'responsibility_acknowledgement' => '1',
             ]);
             $this->fail('Seharusnya transaksi melempar RuntimeException dan rollback.');
-        } catch (RuntimeException) {
-            // Diharapkan rollback otomatis oleh DB::transaction di BookingController::store
+        } catch (RuntimeException $exception) {
+            $caughtMessage = $exception->getMessage();
         } finally {
             $shouldFail = false;
         }
 
+        $this->assertTrue($listenerTriggered);
+        $this->assertSame($expectedMessage, $caughtMessage);
         $this->assertSame(0, Booking::count());
         $this->assertSame(0, Notification::count());
     }
