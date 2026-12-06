@@ -51,5 +51,8 @@
             </tbody>
         </table>
     </div>
+    @if ($bookings->hasPages())
+        <div class="mt-3 sekata-pagination">{{ $bookings->links('pagination::bootstrap-5') }}</div>
+    @endif
 </div>
 @endsection

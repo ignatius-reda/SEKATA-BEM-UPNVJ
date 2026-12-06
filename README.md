@@ -154,6 +154,8 @@ Pending requests do not expire automatically under the current plan. SPPI must p
 
 ### Data model and implementation status
 
+On the booking-integration branch, borrowers can edit or permanently delete their own pending request from its detail page. Both operations lock the room and recheck ownership and status in a transaction. Editing checks overlaps again. Deletion requires confirmation, is blocked if decision metadata or proofs exist, and removes related notifications through the database foreign key. Processed bookings remain available in history. This booking deletion policy is separate from owner archiving of item deposits.
+
 | Entity | Purpose |
 | --- | --- |
 | `users` | In `main`: unit identities (`unit_name`, `unit_type`) and roles (`admin`/`unit`). The seeder creates 10 borrower accounts plus one SPPI admin. |
