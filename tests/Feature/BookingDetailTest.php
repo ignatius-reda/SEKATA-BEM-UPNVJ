@@ -344,4 +344,33 @@ class BookingDetailTest extends TestCase
             ->assertDontSee('Pengajuan yang sudah disetujui')
             ->assertDontSee('Pengajuan yang sudah ditolak');
     }
+
+    public function test_queue_paginates_pending_bookings_in_order(): void
+    {
+        $this->freezeTime();
+
+        $owner = $this->makeUser();
+        $admin = $this->makeUser(['role' => 'admin']);
+        $room = $this->makeRoom();
+
+        for ($number = 1; $number <= 11; $number++) {
+            $this->makeBooking($owner, $room, [
+                'activity_description' => "Kegiatan antrean [$number]",
+            ]);
+        }
+
+        $secondPage = route('admin.peminjaman.index', ['page' => 2]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.peminjaman.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Kegiatan antrean [1]', 'Kegiatan antrean [10]'])
+            ->assertDontSee('Kegiatan antrean [11]')
+            ->assertSee('href="' . $secondPage . '"', false);
+
+        $this->get($secondPage)
+            ->assertOk()
+            ->assertSee('Kegiatan antrean [11]')
+            ->assertDontSee('Kegiatan antrean [10]');
+    }
 }
