@@ -22,6 +22,12 @@
             'label' => 'Antrean SPPI',
             'path' => 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1'
         ];
+
+        $menuItems[] = [
+            'route' => 'admin.ringkasan.index',
+            'label' => 'Ringkasan SPPI',
+            'path' => 'M4 19h16M7 16V9m5 7V5m5 11v-4'
+        ];
     }
 
     $menuItems[] = [
