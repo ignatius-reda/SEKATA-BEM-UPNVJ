@@ -1,4 +1,3 @@
-
 @php
     $menuItems = [
         [
@@ -21,6 +20,12 @@
             'route' => 'admin.peminjaman.index',
             'label' => 'Antrean SPPI',
             'path' => 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1'
+        ];
+        $menuItems[] = [
+            'route' => 'admin.fasilitas.index',
+            'activePattern' => 'admin.fasilitas.*',
+            'label' => 'Fasilitas',
+            'path' => 'M4 7h16M4 12h16M4 17h10'
         ];
 
         $menuItems[] = [
@@ -51,7 +56,7 @@
 
 <nav class="sidebar-nav" aria-label="Menu utama">
     @foreach ($menuItems as $item)
-        @php $active = request()->routeIs($item['route']); @endphp
+        @php $active = request()->routeIs($item['activePattern'] ?? $item['route']); @endphp
 
         <a href="{{ route($item['route']) }}"
            class="sidebar-link {{ $active ? 'active' : '' }}"

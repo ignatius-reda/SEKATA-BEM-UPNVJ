@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Booking extends Model
@@ -65,5 +66,19 @@ class Booking extends Model
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+    public const FACILITY_MODIFIABLE_STATUSES = [
+        'Menunggu',
+        'Disetujui',
+    ];
+
+    public function facilities(): BelongsToMany
+    {
+        return $this->belongsToMany(Facility::class, 'booking_facility', 'booking_id', 'facility_id');
+    }
+
+    public function allowsFacilityModification(): bool
+    {
+        return in_array($this->status, self::FACILITY_MODIFIABLE_STATUSES, true);
     }
 }
