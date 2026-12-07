@@ -27,6 +27,12 @@
             'label' => 'Fasilitas',
             'path' => 'M4 7h16M4 12h16M4 17h10'
         ];
+
+        $menuItems[] = [
+            'route' => 'admin.ringkasan.index',
+            'label' => 'Ringkasan SPPI',
+            'path' => 'M4 19h16M7 16V9m5 7V5m5 11v-4'
+        ];
     }
 
     $menuItems[] = [

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BookingQueueController;
+use App\Http\Controllers\Admin\BookingSummaryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CalendarController;
@@ -67,6 +68,10 @@ Route::patch(
 )->middleware(['auth', 'role:admin'])
     ->whereNumber('id')
     ->name('admin.peminjaman.decide');
+
+Route::get('/admin/ringkasan', [BookingSummaryController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.ringkasan.index');
 
 Route::get('/peminjaman', [BookingHistoryController::class, 'index'])
     ->middleware('auth')
