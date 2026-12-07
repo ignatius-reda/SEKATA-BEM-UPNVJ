@@ -40,7 +40,7 @@ Batas aplikasi tetap **5 MB per foto**, lebih rendah dari batas server. Tidak ad
 | Unduh sebagai pemilik | `200`, `Content-Disposition: attachment`, `image/png`; tampilan biasa tetap `inline` | — |
 | SPPI membuka dua bukti privat | `200`; dua foto tampil dan form pemeriksaan tersedia | [proof-sppi-review-desktop.png](proof-sppi-review-desktop.png) |
 | Unit lain membuka halaman detail pengajuan | Detail `403` | [proof-denied-other-unit.png](proof-denied-other-unit.png) — hanya untuk akses detail |
-| Unit lain meminta endpoint bukti langsung (`/peminjaman/{id}/bukti/{kategori}` dan `/peminjaman/{id}/bukti/{kategori}/download`) | Keduanya `403`; tidak ada file yang terkirim | — (hasil uji tercatat, tanpa screenshot) |
+| Unit lain meminta endpoint bukti langsung (`/peminjaman/{id}/bukti/{kategori}` dan `/peminjaman/{id}/bukti/{kategori}/unduh`) | Keduanya `403`; tidak ada file yang terkirim | — (hasil uji tercatat, tanpa screenshot) |
 | SPPI meminta perbaikan `ruangan` | Status `Perlu Perbaikan`; hanya form **Ganti Foto Kondisi Ruangan** yang muncul | [proof-replace-only-ruangan-desktop.png](proof-replace-only-ruangan-desktop.png) |
 | Pemilik mengganti foto `ruangan` | Hanya `ruangan` berubah (18:25 WIB); `kunci` tetap 18:23 WIB; status kembali `Periksa Bukti` | — |
 | SPPI menandai `Selesai` | Status `Selesai`; notifikasi `proof_completed` terkirim ke pemilik | [proof-after-selesai-desktop.png](proof-after-selesai-desktop.png) |
@@ -75,7 +75,7 @@ Jangan mengandalkan nomor booking dari database Anca. Pilih booking uji milik An
 2. Masuk sebagai pemilik booking uji. Buka detail booking, unggah dua foto (maks 5 MB per foto), lalu kirim.
 3. Masuk sebagai `sppi@sekata.test`. Buka booking tersebut, coba **Unduh foto**, lalu pilih **Minta perbaikan satu foto** → `ruangan` beserta catatan.
 4. Masuk lagi sebagai pemilik. Hanya form ganti foto ruangan yang muncul; kirim foto pengganti. Foto kunci tidak berubah.
-5. Masuk sebagai akun unit lain (`sospol@sekata.test`). Buka detail booking, lalu minta langsung `/peminjaman/{id}/bukti/ruangan` dan `/peminjaman/{id}/bukti/ruangan/download`; keduanya harus `403`.
+5. Masuk sebagai akun unit lain (`sospol@sekata.test`). Buka detail booking, lalu minta langsung `/peminjaman/{id}/bukti/ruangan` dan `/peminjaman/{id}/bukti/ruangan/unduh`; keduanya harus `403`.
 6. Masuk sebagai SPPI, pilih **Selesai**, lalu cek halaman notifikasi pemilik.
 
 Untuk mengulang dari awal, ubah **booking uji Anda sendiri** kembali ke `Disetujui`, hapus baris `booking_proofs` dan file di `storage/app/private/booking-proofs/{id}` untuk booking itu, lalu hapus notifikasinya. Jangan memakai `migrate:fresh` pada database yang ingin dipertahankan, dan jangan menghapus atau mengubah booking milik anggota lain.
