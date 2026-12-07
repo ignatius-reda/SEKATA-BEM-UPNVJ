@@ -26,6 +26,29 @@
             <small class="text-muted">Senin - Minggu</small>
         </div>
 
+        {{-- Jump to selected week --}}
+        <form action="{{ route('jadwal.index') }}"
+              method="GET"
+              class="d-flex flex-wrap align-items-end gap-2">
+
+            <div>
+                <label for="week" class="form-label mb-1">
+                    Pilih tanggal
+                </label>
+                <input type="date"
+                       name="week"
+                       id="week"
+                       class="form-control"
+                       value="{{ request('week') }}"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-sekata-primary">
+                Buka minggu
+            </button>
+        </form>
+
+        {{-- Previous, current, and next week --}}
         <div class="d-flex gap-2">
             <a href="{{ route('jadwal.index', ['week' => $weekStart->copy()->subWeek()->toDateString()]) }}"
                class="btn btn-sekata-primary d-inline-flex align-items-center justify-content-center"
