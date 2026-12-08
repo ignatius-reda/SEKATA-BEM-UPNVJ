@@ -7,13 +7,11 @@
         ],
     ];
 
-    if (!auth()->user()->isAdmin()) {
         $menuItems[] = [
             'route' => 'booking.create',
             'label' => 'Pengajuan Booking',
             'path' => 'M12 5v14m-7-7h14'
         ];
-    }
 
     if (auth()->user()->isAdmin()) {
         $menuItems[] = [
