@@ -32,10 +32,16 @@
 
 ## 3. Cara Mengulang Pengukuran
 
-1. Siapkan database uji terpisah `sekata_test`, arahkan `DB_DATABASE=sekata_test` sementara di `.env` lokal, lalu bangun ulang datanya:
+1. Siapkan database uji terpisah `sekata_test` dan arahkan `DB_DATABASE=sekata_test` sementara di `.env` lokal. Bersihkan cache konfigurasi lalu **pastikan nama database aktif sudah benar-benar `sekata_test`** sebelum menjalankan `migrate:fresh`:
 
 ```bash
 php artisan config:clear
+php artisan db:show
+```
+
+Periksa baris `Database` pada output `php artisan db:show`. Baru setelah dipastikan mengarah ke `sekata_test` (bukan database operasional/harian), jalankan rebuild dan seeding:
+
+```bash
 php artisan migrate:fresh --seed --seeder=ExamSeeder
 ```
 
@@ -81,14 +87,17 @@ dd([
 
 3. **Percobaan 1 (tanpa `with()`):** jalankan `php artisan serve`, login sebagai `sppi@sekata.test` (`sppi123`), lalu buka `/peminjaman` (halaman 1, tanpa filter tambahan, `paginate(10)`). Catat hasilnya dan ambil screenshot (**12 query** daftar & relasi; **13 query** termasuk badge `notifications`).
 4. **Percobaan 2 (dengan `with('user')`):** pertahankan akun, URL, filter, halaman, ukuran halaman, dan database `sekata_test` yang **sama persis**. Ubah hanya `$query = Booking::query();` menjadi `$query = Booking::with('user');` (dan label `percobaan`), simpan, lalu refresh halaman `/peminjaman` yang sama. Catat hasilnya dan ambil screenshot (**3 query** daftar & relasi; **4 query** termasuk badge `notifications`).
-5. **Hapus kode penghitung sementara setelah selesai** agar tidak ikut masuk ke repository:
+5. **Batalkan edit penghitung sementaranya saja setelah selesai** (hindari `git checkout --` agar tidak ikut membuang perubahan lokal lain yang mungkin sedang dikerjakan di `BookingHistoryController.php`):
+   - Hapus kembali `use Illuminate\Support\Facades\DB;`, `DB::enableQueryLog()`, `DB::flushQueryLog()`, pemanggilan `->render()`, perhitungan `$queries`/`$listQueries`, dan `dd(...)`.
+   - Pastikan method `index()` kembali memakai `Booking::with('user')` dan `return view('peminjaman.index', ['bookings' => $bookings]);`.
+   - Verifikasi perubahannya dengan:
 
 ```bash
-git checkout -- app/Http/Controllers/BookingHistoryController.php
+git diff app/Http/Controllers/BookingHistoryController.php
 git status
 ```
 
-Pastikan `git status` bersih (`nothing to commit, working tree clean`), lalu kembalikan `DB_DATABASE` di `.env` lokal ke database biasa bila sudah selesai dan jalankan `php artisan config:clear`.
+Pastikan tidak ada lagi kode penghitung sementara yang tertinggal pada diff controller tersebut, lalu kembalikan `DB_DATABASE` di `.env` lokal ke database biasa bila sudah selesai dan jalankan `php artisan config:clear`.
 
 ## 4. Bukti Screenshot (`main` `d273924`)
 
