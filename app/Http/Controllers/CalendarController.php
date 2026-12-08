@@ -29,6 +29,11 @@ class CalendarController extends Controller
             $date = Carbon::today();
         }
 
+        // Only allow calendar or agenda mode.
+        $view = $request->query('view') === 'agenda'
+            ? 'agenda'
+            : 'calendar';
+
         // Get the start and end dates of the selected week.
         $weekStart = $date->copy()->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
@@ -53,12 +58,12 @@ class CalendarController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        // Send the data to the calendar page.
         return view('calendar.index', compact(
             'units',
             'bookings',
             'weekStart',
-            'weekEnd'
+            'weekEnd',
+            'view'
         ));
     }
 }
