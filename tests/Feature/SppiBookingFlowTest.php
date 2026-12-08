@@ -117,4 +117,15 @@ class SppiBookingFlowTest extends TestCase
 
         $this->assertDatabaseCount('bookings', 1);
     }
+
+    public function test_biro_sppi_sees_booking_submission_link_in_sidebar(): void
+    {
+    $sppi = $this->sppi();
+
+    $this->actingAs($sppi)
+        ->get(route('booking.create'))
+        ->assertOk()
+        ->assertSee('Pengajuan Booking')
+        ->assertSee(route('booking.create'));
+    }
 }
