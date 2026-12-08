@@ -25,14 +25,18 @@ class BookingDetailController extends Controller
             || $booking->decided_by !== null
             || filled($booking->decision_reason);
 
-        $attachedIds = $booking->facilities->pluck('id')->all();
-        $availableFacilities = Facility::whereNotIn('id', $attachedIds)
-            ->orderBy('name')
-            ->get();
+        $canModifyFacilities = $booking->canModifyFacilitiesBy($currentUser);
+
+        $availableFacilities = $canModifyFacilities
+            ? Facility::whereNotIn('id', $booking->facilities->pluck('id')->all())
+                ->orderBy('name')
+                ->get()
+            : collect();
 
         return view('peminjaman.show', [
             'booking' => $booking,
             'availableFacilities' => $availableFacilities,
+            'canModifyFacilities' => $canModifyFacilities,
             'hasDecisionData' => $hasDecisionData,
             'createdAtWib' => $this->formatWib($booking->created_at),
             'decidedAtWib' => $this->formatWib($booking->decided_at),

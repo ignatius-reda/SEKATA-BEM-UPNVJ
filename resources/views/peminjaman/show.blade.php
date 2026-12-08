@@ -134,7 +134,7 @@
                 </div>
 
                 @if($booking->facilities->isNotEmpty())
-                    <div class="d-flex flex-column gap-2 {{ $booking->allowsFacilityModification() ? 'mb-3' : '' }}">
+                    <div class="d-flex flex-column gap-2 {{ $canModifyFacilities ? 'mb-3' : '' }}">
                         @foreach($booking->facilities as $facility)
                             <div class="detail-box d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div>
@@ -143,7 +143,7 @@
                                         <div class="detail-meta-sm">{{ $facility->description }}</div>
                                     @endif
                                 </div>
-                                @if($booking->allowsFacilityModification())
+                                @if($canModifyFacilities)
                                     <form method="POST"
                                         action="{{ route('peminjaman.fasilitas.destroy', [$booking->id, $facility->id]) }}">
                                         @csrf
@@ -157,12 +157,12 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="detail-meta {{ $booking->allowsFacilityModification() ? 'mb-3' : '' }}">
+                    <div class="detail-meta {{ $canModifyFacilities ? 'mb-3' : '' }}">
                         Belum ada fasilitas tambahan yang dipinjam untuk kegiatan ini.
                     </div>
                 @endif
 
-                @if($booking->allowsFacilityModification())
+                @if($canModifyFacilities)
                     <form method="POST" action="{{ route('peminjaman.fasilitas.store', $booking->id) }}"
                         class="row g-2 align-items-end">
                         @csrf
