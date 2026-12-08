@@ -82,15 +82,15 @@ class BookingFacilityController extends Controller
     {
         $currentUser = $request->user();
 
-        if (! $currentUser->isAdmin() && (int) $booking->user_id !== (int) $currentUser->id) {
-            abort(403, 'Anda tidak memiliki izin untuk mengubah fasilitas peminjaman unit lain.');
+        if (! $currentUser || ! $currentUser->isUnit() || (int) $booking->user_id !== (int) $currentUser->id) {
+            abort(403, 'Hanya akun unit pemilik pengajuan yang dapat mengubah daftar fasilitas.');
         }
     }
 
     private function ensureBookingAllowsFacilityModification(Booking $booking): void
     {
         if (! $booking->allowsFacilityModification()) {
-            abort(422, 'Daftar fasilitas hanya dapat diubah saat peminjaman berstatus Menunggu atau Disetujui.');
+            abort(422, 'Daftar fasilitas hanya dapat diubah saat peminjaman berstatus Menunggu.');
         }
     }
 }
