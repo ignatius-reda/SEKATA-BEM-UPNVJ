@@ -13,7 +13,7 @@
 
 <p align="center">
   Secretariat booking and item deposits for BEM UPNVJ.<br>
-  Web Programming Final Project - Information Systems - UPN “Veteran” Jakarta
+  Web Programming Final Project - Information Systems - UPN "Veteran" Jakarta
 </p>
 
 <p align="center">
@@ -23,22 +23,23 @@
   <a href="#team-and-ownership">Team</a>
 </p>
 
-SEKATA supports secretariat bookings and item deposits for seven fields (*bidang*) and four bureaus (*biro*) of BEM UPNVJ. Biro SPPI reviews booking requests and return evidence, while units record and collect their own deposited items. The shared calendar and request-submission flow remain under development.
+SEKATA helps BEM UPNVJ fields (*bidang*) and bureaus (*biro*) check the secretariat schedule, manage booking requests, and record item deposits. Biro SPPI reviews requests and return evidence. Borrowers can follow each request in their booking history.
 
-## Development status
+## Features
 
-Status in `main` as of 25 November 2026:
-
-| Feature | Status |
+| Feature | What users can do |
 | --- | --- |
-| Authentication and role-based access | Available for 10 borrower accounts and one SPPI admin. |
-| SPPI queue and decisions | Pending queue, approval/rejection with a required reason, admin identity, and decision time. |
-| Booking list and details | SPPI sees all bookings; borrowers see their own. All statuses remain accessible through the booking list. This is not a complete status-transition log. |
-| Return evidence | Two private photos, SPPI inspection, replacement of the requested photo, and completion. |
-| Notifications | Recipient-only list, unread badge, mark as read, and notices from booking decisions and proof inspections. The new-request service awaits the submission flow. |
-| Item deposits | Independent of room bookings; private photos, owner-reported collection, and removal from the owner's list while SPPI retains access. Deposit notifications are not implemented. |
+| Authentication and role-based access | Sign in with a borrower or SPPI account. SPPI pages require the admin role. |
+| Jadwal Bersama | View the same week in the calendar grid or the day-by-day **Daftar** view. Move between weeks or select a date. |
+| Booking requests | Borrower units and SPPI can submit requests for open slots. A borrower unit can edit or delete its own pending request before a decision or proof submission. |
+| SPPI queue and decisions | Review pending requests, 10 per page, with the oldest first. Approve or reject with a required reason. SEKATA records the deciding account and time. |
+| Booking history and details | SPPI can view all bookings. Borrowers can view their own bookings and see the current status, decision, and proof inspection notes. |
+| Facilities | SPPI manages the facility catalog and can see the facilities on each request. Only the borrower unit that owns the request can add or remove facilities, and only while the request is **Menunggu**. |
+| Return evidence | Upload private room and key photos. Authorized accounts can view or download them. SPPI can accept the evidence or request replacement of one photo. |
+| Notifications | SPPI receives new-request notices. Borrowers receive decisions and proof inspection updates. Each recipient can filter unread notices and mark them as read. |
+| SPPI summary | See the booking total, average, minimum, and maximum booking duration, and booking counts per room. |
+| Item deposits | Record items with private photos, confirm collection, and remove collected records from the owner's list while SPPI retains access. |
 | Shared layout | Bootstrap layout, green notification-bell button, collapsible desktop sidebar, and mobile drawer. |
-| Calendar and request submission | Pending integration. `/jadwal` currently shows the shared layout placeholder. Direct SPPI booking and concurrent-submission verification remain pending. |
 
 ### Development accounts
 
@@ -58,7 +59,7 @@ The default operational seeder (`php artisan db:seed`) creates one secretariat r
 | Biro Kebendaharaan | `kebendaharaan@sekata.test` | `kebendaharaan123` | Borrower unit |
 | Biro Medkominfo | `medkominfo@sekata.test` | `medkominfo123` | Borrower unit |
 
-To override all seeded passwords at once, set `SEED_USER_PASSWORD` in your local `.env` before seeding. These are development credentials, not credentials for a BEM pilot. Rerunning the seeder updates the seeded accounts, including their passwords; do not run it casually against operational data.
+To override all seeded passwords at once, set `SEED_USER_PASSWORD` in your local `.env` before seeding. Use these accounts for local development only. Rerunning the seeder updates the seeded accounts, including their passwords.
 
 Pulling a seeder change does not update existing database passwords. To apply the account-specific passwords to a local development database, remove any `SEED_USER_PASSWORD` override, run `php artisan config:clear`, then `php artisan db:seed --class=DatabaseSeeder`. This resets the seeded accounts' passwords without deleting bookings or item deposits.
 
@@ -82,7 +83,7 @@ The shared screens use Bootstrap 5 from a CDN and external CSS in `public/css`. 
 1. Clone the repository and install dependencies from its root, where `artisan` is located.
 
    ```powershell
-   git clone https://github.com/marcoreda2007-lgtm/SEKATA-BEM-UPNVJ.git
+   git clone https://github.com/ignatius-reda/SEKATA-BEM-UPNVJ.git
    cd SEKATA-BEM-UPNVJ
    composer install
    npm.cmd install
@@ -120,20 +121,33 @@ The shared screens use Bootstrap 5 from a CDN and external CSS in `public/css`. 
 
 ### Exam and benchmark dataset (`ExamSeeder`)
 
-To evaluate query counts (`with()` vs. lazy loading), pagination, and aggregate summaries against at least 40 bookings without altering the single-room operational setup, run `ExamSeeder` on a **separate test database** (for example `sekata_test`):
+Use `ExamSeeder` on a **separate test database** to try pagination, measure queries, and check summary calculations. The examples below use Git Bash.
 
-1. Create an empty database named `sekata_test` in phpMyAdmin and temporarily set `DB_DATABASE=sekata_test` in `.env` (never run `migrate:fresh` against operational data).
-2. Rebuild and populate the exam dataset (6 rooms, 11 accounts, 55 bookings across all 6 statuses, and private synthetic PNG proofs for `Periksa Bukti`, `Perlu Perbaikan`, and `Selesai`):
+1. Create a dedicated test database in phpMyAdmin, for example `sekata_test`. Set `DB_DATABASE=sekata_test` in your local `.env`, then clear cached configuration and check the active database.
 
-   ```powershell
+   ```bash
    php artisan config:clear
-   php artisan migrate:fresh --seed
-   php artisan db:seed --class=ExamSeeder
+   php artisan tinker --execute='dump(DB::selectOne("SELECT DATABASE() AS db")->db);'
    ```
 
-3. Verify idempotency by running `php artisan db:seed --class=ExamSeeder` a second time (`Booking::count()` stays `55`). `ExamSeeder` is intended for a dedicated test database: it uses `firstOrCreate` so exact slots and existing bookings/proofs are not overwritten, and does not check partial time overlaps against arbitrary pre-existing records. Restore `DB_DATABASE=sekata` and run `php artisan config:clear` when finished.
+2. Check that the output names the test database before you rebuild it. The rebuild drops all tables in the active database. Seed the exam dataset and the facility choices.
 
-The commands above use PowerShell on Windows. On macOS or Linux, use `cp .env.example .env` and `npm` in place of `Copy-Item` and `npm.cmd`.
+   ```bash
+   php artisan migrate:fresh --seed
+   php artisan db:seed --class=ExamSeeder
+   php artisan db:seed --class=FacilitySeeder
+   ```
+
+3. Before creating any bookings by hand, check for **55 bookings, 6 rooms, 11 accounts, and 9 pending requests**. Run `ExamSeeder` again and check that the counts stay the same. The dataset includes private sample proof images. To see page 2 of the SPPI queue, create two additional pending requests in separate open slots.
+
+   ```bash
+   php artisan tinker --execute='dump(App\Models\Booking::count(), App\Models\Room::count(), App\Models\User::count(), App\Models\Booking::where("status", "Menunggu")->count());'
+   php artisan serve --port=8001 --no-reload
+   ```
+
+4. Open [the demo server](http://127.0.0.1:8001). Use separate browser profiles for SPPI, the borrower, and a different borrower unit when testing access. When finished, stop the server, restore the previous `DB_DATABASE`, and run `php artisan config:clear`.
+
+The **Local setup** examples use PowerShell on Windows. In Git Bash, macOS, or Linux, use `cp .env.example .env` and `npm` in place of `Copy-Item` and `npm.cmd`.
 
 ### After pulling changes
 
@@ -141,30 +155,30 @@ Protect local changes first. Fetch and integrate `origin/main` into your own fea
 
 ## Booking workflow
 
-This is the agreed target workflow. The development-status table above distinguishes available features from pending work.
-
 | Step | Who | What happens |
 | --- | --- | --- |
-| 1. Check and request | Borrower unit | Check the shared weekly calendar, choose an open WIB slot, and submit the activity description and PIC details. The request starts at **Menunggu** and immediately holds the slot against overlapping requests (adjacent time slots are allowed). |
-| 2. Record a decision | SPPI | SPPI reviews pending requests and records a decision with a mandatory reason. Requests become **Disetujui** or **Ditolak** (rejection reopens the slot for new requests). SPPI can also record direct usage on empty slots. |
-| 3. Submit return evidence | Borrower unit | After using the room, send two private photos (cleaned room and returned key). The booking moves to **Periksa Bukti**. |
-| 4. Verify the return | SPPI | Mark the booking **Selesai** or request **Perlu Perbaikan** with a note. The unit can replace the requested photo while keeping the valid one. |
+| 1. Check and request | Borrower unit or SPPI | Open **Pengajuan Booking**, choose an open WIB slot, and submit the activity description and PIC details. The request starts at **Menunggu** and holds the slot against overlapping requests. Adjacent slots are allowed. |
+| 2. Select facilities | Borrower unit that owns the request | Add or remove facilities from the booking detail while the request is **Menunggu**. |
+| 3. Record a decision | SPPI | Review the request and its facilities, then enter a reason. The booking becomes **Disetujui** or **Ditolak**, and the facility list becomes read-only. Rejection frees the slot. |
+| 4. Submit return evidence | Booking owner | After using the room, send two private photos (cleaned room and returned key). The booking moves to **Periksa Bukti**. |
+| 5. Verify the return | SPPI | Mark the booking **Selesai** or request **Perlu Perbaikan** with a note. The owner can replace the requested photo and keep the other photo. |
 
-Pending requests do not expire automatically under the current plan. SPPI must process them to release rejected slots. Cancellation policy, operational sanctions, and acceptable photo timestamps still require agreement with SPPI before a pilot.
+Requests made by SPPI follow the same queue and slot checks. The SPPI account can approve its own pending request and must enter a reason. After a decision, the booking remains accessible in **Riwayat Pengajuan**.
 
-### Data model and implementation status
+### Data model
 
-On the booking-integration branch, borrowers can edit or permanently delete their own pending request from its detail page. Both operations lock the room and recheck ownership and status in a transaction. Editing checks overlaps again. Deletion requires confirmation, is blocked if decision metadata or proofs exist, and removes related notifications through the database foreign key. Processed bookings remain available in history. This booking deletion policy is separate from owner archiving of item deposits.
+Borrowers can edit or permanently delete their own pending request from its detail page. Both operations lock the room and recheck ownership and status in a transaction. Editing checks for overlaps again. Deletion requires confirmation and is allowed only before the request has decision metadata or proof records. Deletion also removes notifications and facility assignments linked to the booking.
 
 | Entity | Purpose |
 | --- | --- |
-| `users` | In `main`: unit identities (`unit_name`, `unit_type`) and roles (`admin`/`unit`). The seeder creates 10 borrower accounts plus one SPPI admin. |
-| `rooms` | In `main`: the operational secretariat room record (`Sekretariat BEM UPNVJ`); `ExamSeeder` adds 5 supplementary rooms on test databases for per-room aggregate testing. |
-| `bookings` | In `main`: `tanggal`, `start_time`, `end_time`, activity, PIC, status (`Menunggu`, `Disetujui`, `Ditolak`, `Periksa Bukti`, `Perlu Perbaikan`, `Selesai`), and decision/inspection fields. `ExamSeeder` populates 55 deterministic rows for test databases. No complete status-transition history table is present. |
-| `booking_proofs` | In `main`: private `ruangan` and `kunci` uploads. The server records upload time; this does not establish when a photo was taken. `ExamSeeder` creates synthetic private PNG fixtures for seeded proof statuses. |
-| `notifications` | In `main`: recipient-specific booking notices with read/unread state. |
-| `item_deposits` | In `main`: owner account, depositor name, item description, deposit date, collection time, and owner archive time. No room booking is required. |
-| `item_deposit_photos` | In `main`: private photos associated with each deposit. |
+| `users` | Unit names, unit types, and `admin` or `unit` roles. |
+| `rooms` | The secretariat room. `ExamSeeder` adds five more rooms to the test dataset. |
+| `bookings` | Room, date, start and end time, activity, PIC, current status, and decision or inspection fields. |
+| `booking_proofs` | Private `ruangan` and `kunci` uploads. The timestamp records when the server received the upload. |
+| `facilities` and `booking_facility` | Facility catalog and many-to-many links between bookings and facilities. |
+| `notifications` | Booking notices, their recipients, and read times. |
+| `item_deposits` | Owner, depositor, item, deposit date, collection time, and owner archive time. |
+| `item_deposit_photos` | Private photos linked to deposits. |
 
 ## Item deposits
 
@@ -172,18 +186,18 @@ Item deposits are separate from room bookings and do not reserve calendar slots.
 
 | Action | Borrower account | SPPI |
 | --- | --- | --- |
-| Record a deposit with 1–5 photos | Own unit | No |
+| Record a deposit with 1 to 5 photos | Own unit | No |
 | View records and private photos | Own unit | All units |
 | Confirm collection | Own unit, while Dititipkan | No |
-| Remove a collected record from the owner's list | Own unit, after Diambil | No; retains access to the archived record |
+| Remove a collected record from the owner's list | Own unit, after Diambil | Can view the archived record |
 
-Open **Penitipan Barang** at `/penitipan` using a borrower account. Enter the depositor name, deposit date, item name and description, then choose 1–5 JPG/PNG photos, each up to 5 MB. Preview the photos and remove unwanted selections before submitting.
+Open **Penitipan Barang** at `/penitipan` using a borrower account. Enter the depositor name, deposit date, item name and description, then choose 1 to 5 JPG or PNG photos, each up to 5 MB. Preview the photos before submitting. Each saved card shows a photo preview and opens the full record with **Lihat detail**.
 
-After physically collecting the items, the owner selects **Tandai sudah diambil** and confirms. The server records the collection time and changes the status from **Dititipkan** to **Diambil**. This is the borrower's report, not SPPI verification. Because accounts are shared by each unit, the system identifies the account rather than the individual using it.
+After collecting the items, the owner selects **Tandai sudah diambil** and confirms. The server records the collection time and changes the status from **Dititipkan** to **Diambil**. The record identifies the unit account that confirmed collection.
 
-Collected deposits can be removed from the owner's list using **Hapus dari daftar**. This archives the record for that owner; SPPI retains the record and photos. Active deposits cannot be archived. SPPI can monitor all deposits but cannot create, collect, or archive them.
+Use **Hapus dari daftar** after collection to archive the deposit from the owner's list. SPPI retains access to the record and photos.
 
-Photos use private storage and authenticated viewing routes. Check the serving PHP configuration: `upload_max_filesize` must allow 5 MB per photo and `post_max_size` must allow the full request, including up to 25 MB of photos and multipart overhead. These server limits have not yet been verified on the target installation.
+Photos use private storage and require an authorized account. Set PHP's `upload_max_filesize` to allow 5 MB per photo. Set `post_max_size` above 25 MB to allow five photos plus the rest of the form.
 
 ## Testing
 
@@ -193,29 +207,29 @@ node --test tests/sidebar.test.cjs
 git diff --check
 ```
 
-Laravel feature tests use an in-memory SQLite database configured in `phpunit.xml`, separate from the application's MySQL database. Tests cover booking access and decisions, return evidence, notifications, booking lists, item deposits, and seeder idempotency/consistency (`ExamSeederTest`). The Node.js tests cover sidebar state, persistence, and blocked browser storage.
+Laravel feature tests use an in-memory SQLite database configured in `phpunit.xml`. They cover calendar navigation and agenda links, booking validation and decisions, queue pagination, facility management, proof access and downloads, notifications, item deposits, summary calculations, and repeated seeding. The Node.js tests cover sidebar state, persistence, and blocked browser storage.
 
-Before requesting review, also check the affected screens in a browser: owner/admin access, upload previews, confirmation dialogs, desktop sidebar controls, and the mobile drawer. SQLite tests do not verify MySQL locking under simultaneous requests.
+For a browser walkthrough, use the test dataset and try a valid booking, a conflicting request, an SPPI decision, and a proof review. See the [return evidence test notes](docs/evidence/proof-verification-2510512127.md) for manual upload and download checks. Use MySQL to test requests that run at the same time.
+
+In the browser benchmark on commit `d273924`, SPPI opened page 1 of `/peminjaman` with 10 bookings from a dataset of 55. Adding `with('user')` reduced the queries for the list and borrower relation from 12 to 3. The total fell from 13 to 4 when the notification badge query was included. The count starts at the controller and ends after the view renders.
 
 ## Team and ownership
 
-Each member owns the backend and frontend for their assigned feature. The assignments below follow the revised team plan.
-
 | Member | Feature and responsibilities | Branch |
 | --- | --- | --- |
-| Hafiz Muhammad Shahzaib (`2510512901`) | **Team Lead, auth, and shared foundations.** Coordinate team task allocation, deadlines, and schema contracts. Maintain shared account/room/booking migrations, explicit Eloquent model declarations/casts, operational `DatabaseSeeder` and test-only `ExamSeeder`, session login/logout, role middleware, and the shared layout foundation. | `feature/2510512901-auth-foundations` |
-| Ignatius Gavrilla Reda (`2510512020`) | **Repository Host, Integration Lead, SPPI decisions, and item deposits.** Administer the GitHub repository, review and merge member PRs, and coordinate integration QA and reporting. Maintain the SPPI queue and decisions, booking list, item deposits, and collapsible sidebar. | `feature/2510512020-sppi-decisions`, `feature/2510512020-item-deposits`, `feature/2510512020-collapsible-sidebar` |
-| Maulida Nabil Alifah (`2510512138`) | **Calendar and booking requests.** Build the Monday–Sunday grid, week controls, unit highlighting, and request forms. Lock the room row in a transaction to reject overlapping `Menunggu`/`Disetujui` slots (allowing adjacent slots), validate description and PIC, and trigger SPPI notifications. | `feature/2510512138-calendar-booking` |
-| Adis Fawwaz Guspandi (`2510512055`) | **Status notifications.** Build the notification service contract, navbar unread badge, notification list, authorized detail links, and mark-as-read state (`PATCH /notifikasi/{id}`). Persist database notifications consistently with successful status transitions, so rollbacks leave no false notices. | `feature/2510512055-status-notifications` |
-| Muhammad Raehansyah (`2510512127`) | **Return evidence.** Build two-photo upload, private storage and authorized viewing (`GET /peminjaman/{id}/bukti/{kategori}`), SPPI inspection, and single-photo replacement. Validate file types and sizes, record server timestamps, and trigger inspection notifications. | `feature/2510512127-proof-verification` |
-| Naila Izzatul Kamilah (`2510512101`) | **Booking details and QA.** Maintain the owner/admin detail page (`GET /peminjaman/{id}`), decision and revision notes, and integration tests. Coordinate complete status-history tracking if added, and collect desktop/mobile test evidence. | `feature/2510512101-detail-history-qa` |
+| Hafiz Muhammad Shahzaib (`2510512901`) | **Team lead.** Coordinate the team and maintain login, permissions, the shared database schema, model casts, seeders, and the SPPI summary. | `feature/2510512901-auth-foundations` |
+| Ignatius Gavrilla Reda (`2510512020`) | **Reviewer and integrator.** Maintain the paginated SPPI queue, decisions, booking history, item deposits, and collapsible sidebar. Coordinate integration tests and reporting. | `feature/2510512020-sppi-decisions`, `feature/2510512020-sppi-pagination`, `feature/2510512020-item-deposits`, `feature/2510512020-collapsible-sidebar`, `feature/2510512020-booking-integration` |
+| Maulida Nabil Alifah (`2510512138`) | **Calendar and booking requests.** Maintain the weekly calendar, date picker, and agenda view. Support booking submissions from borrower units and SPPI, including checks for overlapping slots. | `feature/2510512138-calendar-booking`, `feature/2510512138-calendar-agenda`, `feature/2510512138-sppi-booking` |
+| Adis Fawwaz Guspandi (`2510512055`) | **Status notifications and query measurement.** Maintain the notification service, recipient list, unread badge, and mark-as-read action. Measure booking-list queries before and after eager loading. | `feature/2510512055-status-notifications` |
+| Muhammad Raehansyah (`2510512127`) | **Return evidence.** Maintain two-photo upload, private viewing and download, SPPI inspection, and single-photo replacement. Document file size and access tests. | `feature/2510512127-proof-verification` |
+| Naila Izzatul Kamilah (`2510512101`) | **Booking details and facilities.** Maintain the owner/admin detail page and facility catalog. Enforce the booking owner's permission to change facilities while the request is pending. | `feature/2510512101-detail-history-qa`, `feature/2510512101-facility-permissions` |
 
 ### Pull requests
 
 1. Work on `feature/<NIM>-<feature-name>`. Protect local work and integrate the latest `origin/main` before requesting review.
 2. Test the submitted scope, inspect desktop/mobile UI where relevant, and remove replaced or duplicate code. Preserve other members' routes and shared components.
 3. Push your feature branch and open a PR targeting `main`. Describe the change, actual test results, screenshots for visible changes, and remaining dependencies. Use a Draft PR while required checks or dependencies are unresolved.
-4. **Reda reviews and merges approved PRs.** Members address review feedback on their own branches; new pushes update the same PR. Do not push directly to `main` or force-push shared branches.
+4. Ask a teammate to review the PR and record an approval if the changes pass review. Address feedback on the same branch. Reda merges approved PRs into `main`.
 
 <p align="center">
   <sub>BEM UPNVJ - Kabinet Gelora Juang</sub>
