@@ -7,7 +7,7 @@
         ],
     ];
 
-    if (!auth()->user()->isAdmin()) {
+    if (!auth()->user()->isAdmin()|| auth()->user()->unit_name === 'SPPI') {
         $menuItems[] = [
             'route' => 'booking.create',
             'label' => 'Pengajuan Booking',
